@@ -106,7 +106,7 @@ Reviewers look for preserved behavior, clear naming, no silent empty `catch` wit
 
 ## Report bugs
 
-Use the [bug report form](https://github.com/n1erp/bc-report-expert/issues/new?template=bug_report.yml). Search existing issues first. Include Windows version, Report Expert version (`rex-2.0-baboon`), steps, expected vs actual, and redacted logs.
+Use the [bug report form](https://github.com/n1erp/bc-report-expert/issues/new?template=bug_report.yml). Search existing issues first. Include Windows version, Report Expert version (`rex-3.0-colobus`), steps, expected vs actual, and redacted logs.
 
 ## Propose features
 

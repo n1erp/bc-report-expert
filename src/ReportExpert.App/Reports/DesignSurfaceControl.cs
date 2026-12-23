@@ -238,11 +238,11 @@ public sealed class DesignSurfaceControl : Grid
 
         element.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.ClickCount == 2 && item.Kind == "Textbox" && _model is not null)
+            if (e.ClickCount == 2 && (item.Kind == "Textbox" || item.Barcode is not null) && _model is not null)
             {
                 // Double-click edits the value in the expression editor, as Report Builder's placeholder dialog does.
                 e.Handled = true;
-                _ = _model.EditExpressionAsync("Value");
+                _ = _model.EditExpressionAsync(item.Barcode is null ? "Value" : "BarcodeValue");
                 return;
             }
 
@@ -275,6 +275,11 @@ public sealed class DesignSurfaceControl : Grid
     {
         var text = Res("Safi.TextPrimaryBrush");
         var caption = Res("Safi.TextSecondaryBrush");
+        if (item.Barcode is { } barcode)
+        {
+            return BarcodeVisual(barcode, caption);
+        }
+
         switch (item.Kind)
         {
             case "Line":
@@ -334,6 +339,53 @@ public sealed class DesignSurfaceControl : Grid
                 return box;
             }
         }
+    }
+
+    private static readonly DataUriImageConverter BarcodeImages = new();
+
+    /// <summary>
+    /// A barcode drawn as it prints: the engine's drawing of its value (or the symbology's sample while the value
+    /// is an expression) on white paper, whatever the theme. A red edge and badge mark settings that cannot be
+    /// drawn; an info badge marks a value that reads data, with advice in the tooltip.
+    /// </summary>
+    private FrameworkElement BarcodeVisual(DesignBarcode barcode, Brush caption)
+    {
+        var grid = new Grid { Background = Brushes.White };
+        if (BarcodeImages.Convert(barcode.PreviewDataUri, typeof(ImageSource), null, CultureInfo.InvariantCulture) is ImageSource source)
+        {
+            // The drawing is 300 DPI, so on screen it is scaled down: high-quality scaling keeps every module visible.
+            var image = new System.Windows.Controls.Image { Source = source, Stretch = Stretch.Uniform, SnapsToDevicePixels = true };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            grid.Children.Add(image);
+        }
+        else
+        {
+            grid.Children.Add(new TextBlock { Text = barcode.Symbology, Foreground = caption, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+        }
+
+        var badge = barcode.Problem is not null ? Wpf.Ui.Controls.SymbolRegular.ErrorCircle16
+            : barcode.Dynamic ? Wpf.Ui.Controls.SymbolRegular.DataUsage16
+            : (Wpf.Ui.Controls.SymbolRegular?)null;
+        if (badge is { } symbol)
+        {
+            grid.Children.Add(new Border
+            {
+                Background = barcode.Problem is not null ? Brushes.Firebrick : Res("Safi.PrimaryBrush"),
+                CornerRadius = new CornerRadius(0, 0, 0, 4),
+                Padding = new Thickness(2),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                IsHitTestVisible = false,
+                Child = new Wpf.Ui.Controls.SymbolIcon { Symbol = symbol, FontSize = 12, Foreground = Brushes.White },
+            });
+        }
+
+        return new Border
+        {
+            BorderBrush = barcode.Problem is not null ? Brushes.Firebrick : Res("Safi.TableLinesBrush"),
+            BorderThickness = new Thickness(barcode.Problem is not null ? 1.5 : 1),
+            Child = grid,
+        };
     }
 
     /// <summary>
@@ -1029,6 +1081,27 @@ public sealed class DesignSurfaceControl : Grid
     {
         var panel = new StackPanel { MaxWidth = 520 };
         panel.Children.Add(new TextBlock { Text = $"{item.Name} · {Label(item)}{(item.Hidden ? " · hidden at run time" : "")}", FontWeight = FontWeights.SemiBold });
+        if (item.Barcode is { } barcode)
+        {
+            panel.Children.Add(new TextBlock { Text = barcode.Value, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 11.5, Margin = new Thickness(0, 4, 0, 0) });
+            if (barcode.Dynamic)
+            {
+                panel.Children.Add(new TextBlock { Text = $"Drawn from data when the report runs. Shown here with the sample \"{barcode.DesignText}\".", TextWrapping = TextWrapping.Wrap, FontSize = 10.5, Margin = new Thickness(0, 4, 0, 0) });
+            }
+
+            if (barcode.Problem is not null)
+            {
+                panel.Children.Add(new TextBlock { Text = barcode.Problem, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) });
+            }
+
+            if (barcode.Note is not null)
+            {
+                panel.Children.Add(new TextBlock { Text = barcode.Note, TextWrapping = TextWrapping.Wrap, FontSize = 10.5, Opacity = 0.8, Margin = new Thickness(0, 4, 0, 0) });
+            }
+
+            panel.Children.Add(new TextBlock { Text = "Double-click to edit the value", FontSize = 10.5, Opacity = 0.65, Margin = new Thickness(0, 4, 0, 0) });
+        }
+
         if (!string.IsNullOrWhiteSpace(item.Value) && item.Kind == "Textbox")
         {
             panel.Children.Add(new TextBlock { Text = item.Value, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 11.5, Margin = new Thickness(0, 4, 0, 0) });
@@ -1039,7 +1112,13 @@ public sealed class DesignSurfaceControl : Grid
     }
 
     private static string Label(DesignItem item) =>
-        item.Kind == "Chart" && item.Variant.Length > 0 ? item.Variant + " chart" : item.Kind;
+        item.Barcode is { } barcode ? Barcode(barcode.Symbology)
+        : item.Kind == "Chart" && item.Variant.Length > 0 ? item.Variant + " chart" : item.Kind;
+
+    private static string Barcode(string symbology) =>
+        ReportExpert.Reporting.Design.Barcodes.BarcodeSymbologies.TryParse(symbology, out var parsed)
+            ? ReportExpert.Reporting.Design.Barcodes.BarcodeSymbologies.DisplayName(parsed)
+            : symbology;
 
     private static double Round(double inches) => Math.Round(inches / Snap) * Snap;
 

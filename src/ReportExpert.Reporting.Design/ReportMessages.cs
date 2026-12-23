@@ -33,6 +33,7 @@ public static class ReportMessages
         [ReportCodes.InvalidImage] = "Use a PNG or JPEG image.",
         [ReportCodes.ClipboardEmpty] = "Nothing has been copied yet.",
         [ReportCodes.InvalidValue] = "That value is not valid for this property.",
+        [ReportCodes.InvalidBarcode] = "The barcode cannot be drawn.",
         [ReportCodes.DataUnavailable] = "The data for this dataset could not be read. Check the attached Business Central data file.",
         [ReportCodes.ParameterCycle] = "Parameters depend on each other in a loop.",
     };

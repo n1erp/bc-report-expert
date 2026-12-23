@@ -15,7 +15,7 @@
   <Identity
     Name="TAHERELMEHDI.ReportExpert"
     Publisher="CN=3F008BBC-A619-4112-B567-6325DD4E8CD7"
-    Version="2.0.0.0"
+    Version="3.0.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

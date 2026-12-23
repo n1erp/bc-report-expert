@@ -2,15 +2,15 @@
 ; Build: run scripts/build-release.ps1 from the repo root (packages publish output + optional zip + installer)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.0"
+  #define MyAppVersion "3.0.0"
 #endif
 
 #ifndef MyAppDisplayVersion
-  #define MyAppDisplayVersion "2.0"
+  #define MyAppDisplayVersion "3.0"
 #endif
 
 #ifndef MyAppCodename
-  #define MyAppCodename "Baboon"
+  #define MyAppCodename "Colobus"
 #endif
 
 #define MyAppName "Report Expert"

@@ -42,6 +42,27 @@ public sealed class DesignToolTests : IDisposable
     }
 
     [Fact]
+    public void AnAgentPlacesAndConfiguresAQrCode()
+    {
+        var placed = DesignTools.PlaceRdlReportItem(layout, "Barcode:QRCode", 5.5, 0.1);
+        Assert.True(placed.Ok, Json(placed));
+
+        var bound = DesignTools.SetRdlItemProperty(layout, "QRCode1", "BarcodeField", "No_Customer");
+        Assert.True(bound.Ok, Json(bound));
+        var level = DesignTools.SetRdlItemProperty(layout, "QRCode1", "ErrorCorrection", "Q");
+        Assert.True(level.Ok, Json(level));
+        var refused = DesignTools.SetRdlItemProperty(layout, "QRCode1", "Symbology", "EAN13");
+        Assert.True(refused.Ok, Json(refused));
+        var invalid = DesignTools.SetRdlItemProperty(layout, "QRCode1", "BarcodeValue", "not digits");
+        Assert.False(invalid.Ok);
+
+        var xml = File.ReadAllText(layout);
+        Assert.Contains("<rex:Symbology>EAN13</rex:Symbology>", xml, StringComparison.Ordinal);
+        Assert.Contains("RexBarcode_QRCode1", xml, StringComparison.Ordinal);
+        Assert.Contains("Public Function SetData", xml, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AnUnknownItemIsRefused()
     {
         var response = DesignTools.MoveRdlReportItem(layout, "NoSuchItem", 0, 0, 1, 1);

@@ -58,4 +58,6 @@ public static class ReportCodes
     public const string DataUnavailable = "Report.DataUnavailable";
 
     public const string ParameterCycle = "Report.ParameterCycle";
+
+    public const string InvalidBarcode = "Report.InvalidBarcode";
 }

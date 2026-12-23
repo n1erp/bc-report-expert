@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: REX version
-      placeholder: "rex-2.0-baboon"
+      placeholder: "rex-3.0-colobus"
     validations:
       required: true
   - type: input

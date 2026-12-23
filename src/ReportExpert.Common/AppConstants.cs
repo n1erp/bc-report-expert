@@ -14,7 +14,7 @@ public static class AppConstants
 
     /// <summary>
     /// The friendly version shown in the UI, read from the entry assembly's informational version
-    /// (set in Directory.Build.props, for example <c>rex-2.0-baboon</c>).
+    /// (set in Directory.Build.props, for example <c>rex-3.0-colobus</c>).
     /// </summary>
     public static string ApplicationVersionDisplay
     {

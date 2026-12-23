@@ -8,11 +8,11 @@
     <Authors>N1ERP</Authors>
     <Company>N1ERP</Company>
     <Copyright>Copyright (c) 2026 N1ERP</Copyright>
-    <Version>2.0.0</Version>
-    <!-- rex-2.0-baboon. VersionDisplay and VersionCodename name the installer and ZIP. -->
-    <VersionDisplay>2.0</VersionDisplay>
-    <VersionCodename>Baboon</VersionCodename>
-    <InformationalVersion>rex-2.0-baboon</InformationalVersion>
+    <Version>3.0.0</Version>
+    <!-- rex-3.0-colobus. VersionDisplay and VersionCodename name the installer and ZIP. -->
+    <VersionDisplay>3.0</VersionDisplay>
+    <VersionCodename>Colobus</VersionCodename>
+    <InformationalVersion>rex-3.0-colobus</InformationalVersion>
     <Product>Report Expert</Product>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>

@@ -39,6 +39,7 @@ public sealed partial class ReportCenterViewModel
     private static readonly IReadOnlyList<ToolboxGroup> AllTools =
     [
         new("Basic items", [T("Textbox", "Text box", "TextT24"), T("Image", "Image", "Image24"), T("Line", "Line", "LineHorizontal124"), T("Rectangle", "Rectangle", "RectangleLandscape24")]),
+        new("Barcode & QR code", [T("Barcode:QRCode", "QR code", "QrCode24"), T("Barcode:Code128", "Code 128", "BarcodeScanner24"), T("Barcode:Code39", "Code 39", "BarcodeScanner24"), T("Barcode:EAN13", "EAN-13", "BarcodeScanner24"), T("Barcode:EAN8", "EAN-8", "BarcodeScanner24"), T("Barcode:UPCA", "UPC-A", "BarcodeScanner24")]),
         new("Data regions", [T("Table", "Table", "Table24"), T("List", "List", "TextBulletListLtr24"), T("Matrix", "Matrix", "Grid24")]),
         new("Comparison", [T("Chart:Column", "Column", "DataBarVertical24"), T("Chart:Bar", "Bar", "DataBarHorizontal24"), T("Chart:StackedColumn", "Stacked column", "DataBarVertical24"), T("Chart:StackedBar", "Stacked bar", "DataBarHorizontal24"), T("Chart:PercentColumn", "100% column", "DataBarVertical24"), T("Chart:PercentBar", "100% bar", "DataBarHorizontal24"), T("Chart:RangeColumn", "Range column", "DataBarVertical24"), T("Chart:RangeBar", "Range bar", "DataBarHorizontal24")]),
         new("Proportion", [T("Chart:Pie", "Pie", "DataPie24"), T("Chart:ExplodedPie", "Exploded pie", "DataPie24"), T("Chart:Doughnut", "Doughnut", "DataPie24"), T("Chart:Funnel", "Funnel", "DataFunnel24"), T("Chart:Pyramid", "Pyramid", "Triangle24")]),

@@ -1,10 +1,10 @@
 # Report Expert
 
-**Rex – Version 2: Baboon** — Windows desktop designer for RDLC layouts.
+**Rex – Version 3: Colobus** — Windows desktop designer for RDLC layouts.
 
 <img src="Assets/v2.0%20Baboon/logo.png" alt="Report Expert logo" width="240">
 
-Open an RDLC layout, change its tables and groups, preview it, and save it.
+Open an RDLC layout, change its tables and groups, add barcodes and QR codes, preview it, and save it.
 
 ## Download
 
@@ -24,7 +24,7 @@ dotnet run --project src/ReportExpert.App
 
 Tests: `dotnet test`. The WPF test projects need Windows.
 
-[Release notes](docs/v2.0-Baboon.md) · [Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
+[Release notes](docs/v3.0-Colobus.md) · [Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## License
 

@@ -845,6 +845,8 @@ public sealed class ReportDesignService(
             ReportDefinitionGuard.NormalizeDataSources(document);
         }
 
+        // Barcode drawings follow their settings, size and position after every change.
+        Barcodes.ReportBarcodes.Refresh(document);
         ReportDefinitionGuard.EnsureSafe(document, keys, options.Value);
     }
 

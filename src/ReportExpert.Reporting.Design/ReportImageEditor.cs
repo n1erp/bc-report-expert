@@ -11,10 +11,12 @@ internal static class ReportImageEditor
 
     public const int MaxImages = 20;
 
+    /// <summary>The user's embedded images; barcode drawings (<c>RexBarcode_…</c>) belong to their items and are left out.</summary>
     public static IReadOnlyList<string> Names(RdlDocument document) =>
         Container(document, create: false)?.Elements(document.Ns + "EmbeddedImage")
             .Select(image => image.Attribute("Name")?.Value)
             .OfType<string>()
+            .Where(name => !name.StartsWith(Barcodes.ReportBarcodes.ImagePrefix, StringComparison.Ordinal))
             .ToArray() ?? [];
 
     public static IReadOnlyList<DesignImage> Read(RdlDocument document)
@@ -22,6 +24,7 @@ internal static class ReportImageEditor
         var ns = document.Ns;
         var used = UsedNames(document);
         return Container(document, create: false)?.Elements(ns + "EmbeddedImage")
+            .Where(image => !(image.Attribute("Name")?.Value ?? "").StartsWith(Barcodes.ReportBarcodes.ImagePrefix, StringComparison.Ordinal))
             .Select(image =>
             {
                 var name = image.Attribute("Name")?.Value ?? "";

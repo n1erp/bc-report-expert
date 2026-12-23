@@ -62,7 +62,7 @@ dotnet test ReportExpert.slnx
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/build-release.ps1` | Self-contained publish, ZIP, installer, optional MSIX (`rex-2.0-baboon`) |
+| `scripts/build-release.ps1` | Self-contained publish, ZIP, installer, optional MSIX (`rex-3.0-colobus`) |
 | `scripts/generate-logo-assets.py` | Logo / ICO generation |
 | `scripts/update-al-grammar.ps1` | Refresh AL TextMate grammar |
 

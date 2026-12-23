@@ -40,7 +40,7 @@ data source and code block intact. Revision history lives in the REX workspace
 | --- | --- |
 | `get_rdl_design_model` | The designer's view: items by region with positions in inches, datasets, parameters, bands, checks, and an item's property sheet. |
 | `get_rdl_data_preview` | First rows of a dataset from the BC data file beside the layout, or generated sample rows. |
-| `place_rdl_report_item` | Drop a toolbox item: textbox, image, line, rectangle, table, list, matrix, any of 27 chart types, a field, or a header/footer band. |
+| `place_rdl_report_item` | Drop a toolbox item: textbox, image, line, rectangle, table, list, matrix, any of 27 chart types, a barcode or QR code (`Barcode:QRCode`, `Barcode:Code128`, `Barcode:Code39`, `Barcode:EAN13`, `Barcode:EAN8`, `Barcode:UPCA`), a field, or a header/footer band. |
 | `move_rdl_report_item` | Move and resize an item. |
 | `set_rdl_item_property` | Set one property-sheet value (font, colour, border, format, visibility, chart titles, …). |
 | `arrange_rdl_report_items` | Align, size, centre and order items, alone or relative to the first. |

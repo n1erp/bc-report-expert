@@ -70,6 +70,10 @@ internal static class ReportDocumentReader
                 Variant(element, ns));
             var (offsetLeft, offsetTop, container) = placement.Of(element);
             designItem = designItem with { OffsetLeftInches = offsetLeft, OffsetTopInches = offsetTop, Container = container, Style = DesignTextStyle.Read(element) };
+            if (Barcodes.ReportBarcodes.IsBarcode(element))
+            {
+                designItem = designItem with { Barcode = Barcodes.ReportBarcodes.Describe(document, element), Value = Barcodes.ReportBarcodes.Read(element).Value };
+            }
             items.Add(element.Name.LocalName == "Tablix" ? WithStructure(designItem, document, element) : designItem);
         }
 

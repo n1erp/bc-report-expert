@@ -72,6 +72,21 @@ public sealed record DesignPropertySection(string Key, IReadOnlyList<DesignPrope
 /// <summary>An embedded image. <see cref="DataUri"/> is a <c>data:</c> URI for the image manager thumbnail.</summary>
 public sealed record DesignImage(string Name, string MimeType, string DataUri, int Bytes, bool InUse);
 
+/// <summary>
+/// A barcode item as the designer shows it. <see cref="PreviewDataUri"/> is the drawing of <see cref="DesignText"/>
+/// (the value, or the symbology's sample while the value is an expression). <see cref="Problem"/> says why the
+/// settings cannot be drawn; <see cref="Note"/> is advice, such as how Business Central prints a dynamic value.
+/// </summary>
+public sealed record DesignBarcode(
+    string Symbology,
+    string Value,
+    string PreviewDataUri,
+    string DesignText,
+    bool Dynamic,
+    string ImageField,
+    string? Problem,
+    string? Note);
+
 /// <summary>A node of the report explorer tree.</summary>
 public sealed record DesignExplorerNode(string Name, string Kind, IReadOnlyList<DesignExplorerNode> Children);
 
@@ -129,6 +144,9 @@ public sealed record DesignItem(
 
     /// <summary>The formatting the designer draws (font, colours, alignment, border).</summary>
     public DesignTextStyle Style { get; init; } = DesignTextStyle.Empty;
+
+    /// <summary>Set when the item is a barcode or QR code (an image with barcode settings).</summary>
+    public DesignBarcode? Barcode { get; init; }
 
     /// <summary>The item's left edge in its band.</summary>
     public double AbsoluteLeftInches => OffsetLeftInches + LeftInches;

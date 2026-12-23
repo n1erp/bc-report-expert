@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-**rex-2.0-baboon** is the current release. Security fixes target the default branch.
+**rex-3.0-colobus** is the current release. Security fixes target the default branch.
 
 ## Reporting a vulnerability
 

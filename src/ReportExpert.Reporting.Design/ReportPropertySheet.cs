@@ -126,6 +126,11 @@ internal static class ReportPropertySheet
                 return ParseNumber(text).ToString("0.######", CultureInfo.InvariantCulture);
             case "integer":
                 return ((int)Math.Clamp(ParseNumber(text), 1, 10)).ToString(CultureInfo.InvariantCulture);
+            case "barcode":
+                // Barcode text is kept whole: cutting a QR payload would silently change what it encodes.
+                return text.Length <= 4000 ? text : throw new ReportDesignException(ReportCodes.InvalidBarcode, "A barcode value holds at most 4,000 characters.");
+            case "modules":
+                return ((int)Math.Clamp(Math.Round(ParseNumber(text)), 0, 40)).ToString(CultureInfo.InvariantCulture);
             case "check":
                 return text.ToLowerInvariant() switch
                 {
@@ -191,6 +196,10 @@ internal static class ReportPropertySheet
         {
             kind = "Cell";
         }
+        else if (Barcodes.ReportBarcodes.IsBarcode(element))
+        {
+            kind = "Barcode";
+        }
 
         return new Context(document, element, ns, kind, page);
     }
@@ -204,6 +213,7 @@ internal static class ReportPropertySheet
         "Rectangle" => [.. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions, .. RectangleExtraDefinitions, .. InteractivityDefinitions.Take(2)],
         "Line" => [.. LineDefinitions, .. PositionDefinitions, .. VisibilityDefinitions],
         "Image" => [.. ImageDefinitions, .. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions, .. InteractivityDefinitions],
+        "Barcode" => [.. BarcodeDefinitions, .. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions, .. InteractivityDefinitions],
         "Tablix" => [.. TablixDefinitions, .. TableTextDefinitions, .. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions],
         "Chart" => [.. ChartDefinitions, .. AxisDefinitions(category: true), .. AxisDefinitions(category: false), .. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions],
         _ => [.. BoxDefinitions, .. PositionDefinitions, .. VisibilityDefinitions],
@@ -252,6 +262,30 @@ internal static class ReportPropertySheet
         new("ImageValue", "Basic", "select", context => Get(context.Element, context.Ns, "Value", ""), (context, value) => PutRequired(context.Element, context.Ns, "Value", value), context => ReportImageEditor.Names(context.Document), Expression: false),
         new("Sizing", "Basic", "select", context => Get(context.Element, context.Ns, "Sizing", "AutoSize"), (context, value) => Put(context.Element, context.Ns, "Sizing", value), _ => Sizings, Expression: false),
     ];
+
+    /// <summary>
+    /// Barcode and QR code settings, stored in the image's <c>rex:Barcode</c> element. BarcodeValue is text or an
+    /// expression (one barcode per row in a data region); BarcodeField is the shortcut that binds it to a field.
+    /// </summary>
+    private static readonly Definition[] BarcodeDefinitions =
+    [
+        Barcode("Symbology", "Barcode", "select", _ => Barcodes.ReportBarcodes.SymbologyNames),
+        new("BarcodeValue", "Barcode", "barcode", context => Barcodes.ReportBarcodes.Get(context.Element, "BarcodeValue"), (context, value) => Barcodes.ReportBarcodes.Set(context.Document, context.Element, "BarcodeValue", value)),
+        Barcode("BarcodeField", "Barcode", "select", context => Barcodes.ReportBarcodes.ScopeFields(context.Document, context.Element)),
+        Barcode("ErrorCorrection", "Barcode", "select", _ => Barcodes.ReportBarcodes.ErrorCorrections, IsQrCode),
+        Barcode("Encoding", "Barcode", "select", _ => Barcodes.ReportBarcodes.Encodings, IsQrCode),
+        Barcode("ShowText", "Barcode", "check", _ => Barcodes.ReportBarcodes.Switches, context => !IsQrCode(context)),
+        Barcode("QuietZone", "Barcode", "modules"),
+        Barcode("BarColor", "Barcode", "color"),
+        Barcode("BarcodeBackground", "Barcode", "color"),
+        Barcode("BcImageField", "Business Central", "select", context => Barcodes.ReportBarcodes.ScopeFields(context.Document, context.Element)),
+    ];
+
+    private static Definition Barcode(string key, string section, string editor, OptionSource? options = null, Func<Context, bool>? when = null) =>
+        new(key, section, editor, context => Barcodes.ReportBarcodes.Get(context.Element, key), (context, value) => Barcodes.ReportBarcodes.Set(context.Document, context.Element, key, value), options, Expression: false, When: when);
+
+    private static bool IsQrCode(Context context) =>
+        Barcodes.ReportBarcodes.Read(context.Element).Symbology == Barcodes.BarcodeSymbology.QRCode;
 
     private static readonly Definition[] TablixDefinitions =
     [

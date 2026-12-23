@@ -13,8 +13,8 @@ body:
     id: version
     attributes:
       label: REX version
-      description: Shown at the bottom of Settings, for example "rex-2.0-baboon".
-      placeholder: "rex-2.0-baboon"
+      description: Shown at the bottom of Settings, for example "rex-3.0-colobus".
+      placeholder: "rex-3.0-colobus"
     validations:
       required: true
   - type: input

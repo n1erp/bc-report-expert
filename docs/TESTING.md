@@ -50,6 +50,7 @@ Prioritize logic that can break reports or contributor workflows **without** lau
 | MCP tools | Envelopes, error codes, backups, round-trip | `Rdl.Mcp.Server.Tests` |
 | MCP client | Config JSON, tool name qualify/split, filter | `Mcp.Client.Tests` |
 | Report engine | Revisions, tablix structure, BC data, rendering | `Reporting.Design.Tests` |
+| Barcode engine | QR/Code 128/EAN encoding with read-back, PNG output, barcode rendering per row | `Reporting.Design.Tests/Barcodes` |
 | Workspace preview | Field types, BC flag names, settings | `Modules.Preview.Tests` |
 | Copilot | Providers, key encryption, probe | `Modules.Copilot.Tests` |
 | Storage | Schema and settings | `Storage.Tests` |

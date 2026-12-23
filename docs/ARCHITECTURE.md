@@ -1,6 +1,6 @@
 # Architecture
 
-Report Expert (REX) 2.0 "Baboon" is a Windows desktop application (.NET 10, WPF) for designing, previewing
+Report Expert (REX) 3.0 "Colobus" is a Windows desktop application (.NET 10, WPF) for designing, previewing
 and editing Business Central RDLC layouts. This page explains how it is built: the projects and their
 dependencies, the runtime pieces, the main data flows, and where a change belongs.
 
@@ -61,7 +61,7 @@ The solution is `ReportExpert.slnx`. Shared build settings are in `Directory.Bui
 nullable, language version) and package versions in `Directory.Packages.props` (central package
 management).
 
-### Live projects (shipped in 2.0)
+### Live projects (shipped in 3.0)
 
 | Project | TFM | Layer | Responsibility |
 | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ management).
 | `ReportExpert.Modules.Preview` | net10.0-windows | Module | Settings page, RDLC preview window (1.0 path), sample data generator, BC XML renderer, Word/Excel layout preview, recent files |
 | `ReportExpert.Modules.Copilot` | net10.0-windows | Module | Rex: chat UI, providers, model catalogue, `ProviderProbe`, agent loop, tool approval, attachments, dictation, settings (`copilot.json`, DPAPI) |
 | `ReportExpert.Editors` | net10.0-windows | Module | AL source viewer (AvalonEdit + TextMate grammar) |
-| `ReportExpert.Reporting.Design` | net10.0 | Engine | `IReportDesignService`: report store, revisions, layout/table/tablix/chart/property editors, data providers, type inference, validation, rendering |
+| `ReportExpert.Reporting.Design` | net10.0 | Engine | `IReportDesignService`: report store, revisions, layout/table/tablix/chart/property editors, data providers, type inference, validation, rendering; barcode and QR engine (`Barcodes/`, see [BarcodeEngine.md](BarcodeEngine.md)) |
 | `ReportExpert.Reporting.Export` | net10.0 | Engine | `IReportExportService`: binds `DataTable`s and parameters to ReportViewer's `LocalReport`, renders PDF, Excel, Word |
 | `ReportExpert.Storage` | net10.0 | Infrastructure | `RexDatabase`: the SQLite database, schema migrations, settings and recent-item access |
 | `ReportExpert.Rdl.Core` (`src/mcp`) | net10.0 | Engine | RDL document model: parse, navigate, edit, validate, serialize (`RdlDocument`, `TablixNavigator`, `RdlValidator`) |
@@ -267,9 +267,10 @@ sequenceDiagram
     UI->>R: RenderAsync(report, parameters, Pdf|Excel|Word)
     R->>R: parse, guard, validate, resolve parameters
     R->>R: wait for a render slot (gate), start the timeout
-    R->>R: write a temporary report.rdlc (render-only normalisation)
     R->>D: read each dataset (file or sample rows)
     D-->>R: DataTables
+    R->>R: draw barcodes from the data (ReportBarcodes.PrepareForRender)
+    R->>R: write a temporary report.rdlc (render-only normalisation)
     R->>X: ExportAsync(rdlc, tables, parameters, format)
     X->>RV: LoadReportDefinition, data sources, parameters, Render
     RV-->>X: bytes
@@ -411,12 +412,12 @@ Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).
 
 - `dotnet build ReportExpert.slnx` (Windows). On Linux, `-p:EnableWindowsTargeting=true` builds the WPF
   projects for checking; the engine test projects run there.
-- `Directory.Build.props` holds `Version` (2.0.0), `VersionDisplay` (2.0), `VersionCodename` (Baboon) and
-  `InformationalVersion` (`rex-2.0-baboon`), which the app shows in Settings and error reports.
+- `Directory.Build.props` holds `Version` (3.0.0), `VersionDisplay` (3.0), `VersionCodename` (Colobus) and
+  `InformationalVersion` (`rex-3.0-colobus`), which the app shows in Settings and error reports.
 - `scripts\build-release.ps1` publishes a self-contained win-x64 build and produces the portable ZIP, the Inno
   Setup installer (`installer/ReportExpert.iss`) and the MSIX package (`installer/msix`), named
   `v{VersionDisplay}-{VersionCodename}`.
-- Release history: [CHANGELOG.md](CHANGELOG.md). Release notes: [v2.0-Baboon.md](v2.0-Baboon.md).
+- Release history: [CHANGELOG.md](CHANGELOG.md). Release notes: [v3.0-Colobus.md](v3.0-Colobus.md).
 
 ## Testing
 
@@ -439,6 +440,7 @@ See [TESTING.md](TESTING.md).
 | How a layout is edited (any front end) | An editor in `Reporting.Design` + a method on `IReportDesignService` | Editing RDL XML in the App or in a tool |
 | What the designer draws or how it reacts | `App/Reports` (`DesignSurfaceControl`, `ReportCenterViewModel.*`) | Adding layout rules there |
 | A property in the Properties pane | `ReportPropertySheet` | Hard-coding it in XAML |
+| Barcodes: symbologies, drawing, barcode properties | `Reporting.Design/Barcodes` ([BarcodeEngine.md](BarcodeEngine.md)) | Drawing barcodes in the App |
 | What the design model exposes | `ReportDocumentReader`, `ReportModels`, `TablixModels`, `DesignTextStyle` | |
 | Preview data, sample rows, BC files | `BusinessCentralData.cs`, `ReportFieldTypeInference` | The 1.0 Preview module generators (they only serve `RdlcPreviewWindow`) |
 | An agent tool | `Rdl.Mcp.Server/Tools` calling the engine | Duplicating engine logic |
@@ -452,6 +454,8 @@ See [TESTING.md](TESTING.md).
 
 - Business Central contract handling (`ReportDataCommand`, `ReportDefinitionGuard`, the BC data reader).
 - MCP tool names and result envelopes — agents and tests depend on them.
+- The barcode settings namespace (`urn:n1erp:rex:barcode:1`), element names and the `RexBarcode_` image
+  prefix — saved layouts depend on them.
 - Database schema steps and `RexStorageKeys` — users already have the data.
 - The file names in `AppConstants` (`copilot.json`, `mcp-servers.json`) and the DPAPI entropy in
   `ApiKeyProtector` (changing it makes stored keys unreadable).

@@ -54,6 +54,7 @@ internal static class ReportLayoutEditor
             "Rectangle" => AddRectangle(document, parent, left, top),
             "Line" => AddLine(document, parent, left, top),
             "Image" => AddImage(document, parent, left, top),
+            _ when kind.StartsWith("Barcode:", StringComparison.Ordinal) => AddBarcode(document, parent, left, top, kind),
             _ => throw new ReportDesignException(ReportCodes.InvalidItem),
         };
     }
@@ -406,6 +407,32 @@ internal static class ReportLayoutEditor
             new XElement(ns + "Height", "0.60in"),
             new XElement(ns + "Width", "1.20in"),
             new XElement(ns + "Style", new XElement(ns + "Border", new XElement(ns + "Style", "None")))));
+        FitBody(document);
+        return name;
+    }
+
+    /// <summary>A barcode or QR code: an image with barcode settings, drawn by <see cref="Barcodes.ReportBarcodes.Refresh"/>.</summary>
+    private static string AddBarcode(RdlDocument document, XElement parent, double left, double top, string kind)
+    {
+        var settings = Barcodes.ReportBarcodes.NewSettings(kind);
+        var square = Barcodes.BarcodeSymbologies.IsTwoDimensional(settings.Symbology);
+        var name = NextName(document, square ? "QRCode" : "Barcode");
+        var ns = document.Ns;
+        var image = new XElement(
+            ns + "Image",
+            new XAttribute("Name", name),
+            new XElement(ns + "Source", "Embedded"),
+            new XElement(ns + "Value", Barcodes.ReportBarcodes.ImagePrefix + name),
+            new XElement(ns + "Sizing", "FitProportional"),
+            new XElement(ns + "Top", Inches(top)),
+            new XElement(ns + "Left", Inches(left)),
+            new XElement(ns + "Height", square ? "1.00in" : "0.80in"),
+            new XElement(ns + "Width", square ? "1.00in" : "2.20in"),
+            new XElement(ns + "Style", new XElement(ns + "Border", new XElement(ns + "Style", "None"))));
+        parent.Add(image);
+        Barcodes.ReportBarcodes.Write(image, settings);
+        Barcodes.ReportBarcodes.Refresh(document);
+        GrowBand(image, ns, top, square ? 1.0 : 0.8);
         FitBody(document);
         return name;
     }

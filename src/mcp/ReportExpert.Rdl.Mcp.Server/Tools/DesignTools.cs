@@ -84,7 +84,7 @@ public static class DesignTools
         "or the Header/Footer band. Pass top = -1 to place it below the existing items.")]
     public static ToolResponse PlaceRdlReportItem(
         [Description("Absolute or relative path to the .rdl or .rdlc file.")] string filepath,
-        [Description("Toolbox item, for example Textbox, Table or Chart:Pie.")] string kind,
+        [Description("Toolbox item, for example Textbox, Table, Chart:Pie, or a barcode: Barcode:QRCode, Barcode:Code128, Barcode:Code39, Barcode:EAN13, Barcode:EAN8, Barcode:UPCA.")] string kind,
         [Description("Left edge in inches from the region's left edge.")] double left = 0,
         [Description("Top edge in inches from the region's top, or -1 to place below existing items.")] double top = -1,
         [Description("Region to place in: Header, Body or Footer.")] string region = "Body",

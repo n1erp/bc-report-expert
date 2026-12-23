@@ -28,6 +28,7 @@ public static class DependencyInjection
         }
 
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<Barcodes.IBarcodeGenerator>(Barcodes.BarcodeGenerator.Shared);
         services.AddSingleton<IExportProvider, PdfExportProvider>();
         services.AddSingleton<IExportProvider, ExcelExportProvider>();
         services.AddSingleton<IExportProvider, WordExportProvider>();

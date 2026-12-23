@@ -122,7 +122,7 @@ public sealed class ErrorReport
         });
     }
 
-    /// <summary>The REX version shown in reports, for example "rex-2.0-baboon".</summary>
+    /// <summary>The REX version shown in reports, for example "rex-3.0-colobus".</summary>
     public static string VersionText()
     {
         var version = AppConstants.ApplicationVersionDisplay;

@@ -2,7 +2,7 @@
 
 ## What is Report Expert?
 
-A Windows app for designing and previewing Business Central RDLC layouts. The current release is **rex-2.0-baboon**.
+A Windows app for designing and previewing Business Central RDLC layouts. The current release is **rex-3.0-colobus**.
 
 ## Where do I download it?
 

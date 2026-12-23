@@ -5,7 +5,59 @@ All notable changes to Report Expert (REX) are recorded here. The format follows
 [Semantic Versioning](https://semver.org/). Every release has a codename; the version and codename come
 from `Directory.Build.props`.
 
-Release notes: [v2.0-Baboon.md](v2.0-Baboon.md).
+Release notes: [v3.0-Colobus.md](v3.0-Colobus.md) · [v2.0-Baboon.md](v2.0-Baboon.md).
+
+## [3.0.0] "Colobus" — Unreleased
+
+The third release, **rex-3.0-colobus**. Colobus adds a barcode and QR-code engine to the report designer,
+preview and export.
+
+### Added
+
+#### Barcode engine (`ReportExpert.Reporting.Design/Barcodes`)
+- `IBarcodeGenerator` / `BarcodeGenerator` (registered by `AddReportDesign()`): validates values and draws
+  barcodes as 1-bit PNGs at 300 DPI with whole pixels per module, a configurable quiet zone and an optional
+  human-readable line; drawn images are cached by request.
+- QR Code model 2: versions 1–40, error correction L/M/Q/H, automatic or forced numeric, alphanumeric and
+  byte (UTF-8) modes, mask selection by penalty score.
+- Code 128 (automatic code sets A/B/C), Code 39, EAN-13, EAN-8 and UPC-A (GS1 check digits added or verified).
+- Bar and background colours (names, `#RGB`, `#RRGGBB`, `#AARRGGBB`, `Transparent`) with a 3:1 minimum
+  contrast so codes stay scannable.
+- Format-specific validation with messages that say what to change (`ReportCodes.InvalidBarcode`).
+- No new dependencies: encoders, PNG writer and label font are REX's own code and run on Linux.
+
+#### Designer
+- **Barcode & QR code** toolbox category (QR code, Code 128, Code 39, EAN-13, EAN-8, UPC-A), click or drag.
+- Barcode items are RDL `Image`s with a `rex:Barcode` settings element (`urn:n1erp:rex:barcode:1`) and an
+  embedded drawing, so saved layouts render in Business Central and ReportViewer without REX.
+- Properties pane **Barcode** section: `Symbology`, `BarcodeValue`, `BarcodeField`, `ErrorCorrection`,
+  `Encoding`, `ShowText`, `QuietZone`, `BarColor`, `BarcodeBackground`, and `BcImageField` (Business Central).
+- The design surface draws barcodes as they print, with badges for dynamic values and for settings that
+  cannot be drawn; double-click edits the value.
+- Drawings follow size, settings, copy/paste and undo; deleting a barcode deletes its drawing.
+
+#### Rendering
+- Barcode values are evaluated with the report's data: text, `Fields!`, `Parameters!`, `First`/`Last`,
+  `Trim`/`UCase`/`LCase`/`CStr`, joined with `&`. A value that reads row fields gives one barcode per row
+  (an image column added to the dataset for the render); a fixed value is drawn once.
+- Empty values print nothing; values that cannot be drawn fail with the item, row and reason.
+
+#### MCP and Rex
+- `place_rdl_report_item` accepts `Barcode:<Symbology>` kinds; `set_rdl_item_property` sets barcode
+  properties.
+
+#### Tests and documentation
+- QR tests against the standard's tables and worked example, with an independent matrix decoder (Reed–Solomon
+  syndromes) up to version 40; Code 128 / EAN read-back; PNG, generator, expression, designer, save/reopen,
+  ReportViewer compatibility and PDF/Excel/Word rendering tests; an MCP tool test.
+- [Barcodes.md](Barcodes.md) (user guide, barcode and QR reference, examples) and
+  [BarcodeEngine.md](BarcodeEngine.md) (engine internals, layout format, developer guide).
+
+### Changed
+- `ReportRenderer` reads the datasets before it writes the render copy of the layout, so barcodes can be
+  drawn from the data.
+- The image manager no longer lists barcode drawings (`RexBarcode_…`).
+- Version 3.0.0, codename Colobus (`rex-3.0-colobus`); MCP server package 3.0.0.
 
 ## [2.0.0] "Baboon" — 2026-11-07
 

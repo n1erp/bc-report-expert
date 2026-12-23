@@ -63,13 +63,16 @@ public sealed class ReportRenderer(
             var definitionPath = Path.Combine(folder, "report.rdlc");
             var outputPath = Path.Combine(folder, "output" + Extension(format));
             ReportChartEditor.NormalizeForRender(document);
-            ReportDefinitionGuard.RemoveEmptyCollections(document);
-            await File.WriteAllTextAsync(definitionPath, document.Serialize(), timed.Token);
             var tables = new List<DataTable>();
             try
             {
                 var values = ProviderParameters(document, exportParameters, DateTime.Today);
                 tables.AddRange(await BindAsync(report.Id, document, values, settings.MaxRows, settings.MaxSourceRows, timed.Token));
+                // Barcodes are drawn from the bound data: fixed values become embedded images, values that read
+                // row fields become an image column of their dataset. The definition is written afterwards.
+                Barcodes.ReportBarcodes.PrepareForRender(document, tables, BarcodeParameters(exportParameters, values));
+                ReportDefinitionGuard.RemoveEmptyCollections(document);
+                await File.WriteAllTextAsync(definitionPath, document.Serialize(), timed.Token);
                 await export.ExportAsync(definitionPath, tables, exportParameters, ToExport(format), outputPath, timed.Token);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -200,6 +203,23 @@ public sealed class ReportRenderer(
             {
                 values[parameter.Name] = evaluated;
             }
+        }
+
+        return values;
+    }
+
+    /// <summary>Parameter values barcode expressions read: what the renderer gets, else what data sources got.</summary>
+    private static Dictionary<string, object?> BarcodeParameters(IReadOnlyDictionary<string, object?> resolved, IReadOnlyDictionary<string, string?> providerValues)
+    {
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var (name, value) in providerValues)
+        {
+            values[name] = value;
+        }
+
+        foreach (var (name, value) in resolved)
+        {
+            values[name] = value;
         }
 
         return values;

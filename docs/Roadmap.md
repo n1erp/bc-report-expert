@@ -1,6 +1,6 @@
 # Roadmap
 
-Current release: **rex-2.0-baboon**. These items are not in it.
+Current release: **rex-3.0-colobus**. These items are not in it.
 
 - Route the workspace preview window through the same report engine as the designer
 - Optional Strict safety policy when opening a layout from an unknown source

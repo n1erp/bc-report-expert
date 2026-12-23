@@ -1,10 +1,13 @@
 # Documentation
 
-Current release: **rex-2.0-baboon**. Source: [github.com/n1erp/bc-report-expert](https://github.com/n1erp/bc-report-expert). Install from the [Microsoft Store](https://apps.microsoft.com/detail/9nwqjz08pqzd).
+Current release: **rex-3.0-colobus**. Source: [github.com/n1erp/bc-report-expert](https://github.com/n1erp/bc-report-expert). Install from the [Microsoft Store](https://apps.microsoft.com/detail/9nwqjz08pqzd).
 
 | Document | Description |
 |----------|-------------|
-| [v2.0-Baboon.md](v2.0-Baboon.md) | Release notes |
+| [v3.0-Colobus.md](v3.0-Colobus.md) | Release notes (current) |
+| [v2.0-Baboon.md](v2.0-Baboon.md) | Release notes, 2.0 |
+| [Barcodes.md](Barcodes.md) | Barcodes and QR codes: user guide and property reference |
+| [BarcodeEngine.md](BarcodeEngine.md) | Barcode engine internals and developer guide |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the app is built, and where a change belongs |
 | [DATABASE.md](DATABASE.md) | SQLite storage |
