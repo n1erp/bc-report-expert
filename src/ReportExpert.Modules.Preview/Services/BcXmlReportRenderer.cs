@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Xml.Linq;
 using Microsoft.Reporting.NETCore;
+using ReportExpert.Reporting.Design.Barcodes;
 
 namespace ReportExpert.Modules.Preview.Services;
 
@@ -75,9 +76,6 @@ public static class BcXmlReportRenderer
                     e.DataSources.Add(new ReportDataSource(dsName, new DataTable(dsName)));
             };
 
-            using (FileStream rdlcStream = File.OpenRead(rdlcPath))
-                report.LoadReportDefinition(rdlcStream);
-
             List<string> dsNames = GetRdlcDataSetNames(rdlcPath);
             var tablesByName = new Dictionary<string, DataTable>(StringComparer.OrdinalIgnoreCase);
             foreach (DataTable table in tables)
@@ -86,7 +84,7 @@ public static class BcXmlReportRenderer
                     tablesByName[table.TableName] = table;
             }
 
-            report.DataSources.Clear();
+            var bound = new List<(string Name, DataTable Table)>();
             if (dsNames.Count > 0)
             {
                 // Match RDLC Report Tester: bind by RDLC dataset name, falling back to order.
@@ -101,14 +99,32 @@ public static class BcXmlReportRenderer
                     else
                         table = new DataTable(dsName);
 
-                    report.DataSources.Add(new ReportDataSource(dsName, table));
+                    bound.Add((dsName, table));
                 }
             }
             else
             {
-                foreach (DataTable table in tables)
-                    report.DataSources.Add(new ReportDataSource(table.TableName, table));
+                bound.AddRange(tables.Select(table => (table.TableName, table)));
             }
+
+            string definition = File.ReadAllText(rdlcPath);
+            if (BarcodeRendering.HasBarcodes(definition))
+            {
+                // Barcodes are drawn for this data (one image per row when the value reads row fields).
+                var prepared = BarcodeRendering.Prepare(
+                    definition,
+                    bound.Select(pair => Named(pair.Table, pair.Name)).ToList(),
+                    parameters is null ? null : new Dictionary<string, object?>(parameters, StringComparer.OrdinalIgnoreCase));
+                definition = prepared.Definition;
+                bound = prepared.Tables.Select(table => (table.TableName, table)).ToList();
+            }
+
+            using (var rdlcStream = new StringReader(definition))
+                report.LoadReportDefinition(rdlcStream);
+
+            report.DataSources.Clear();
+            foreach (var (name, table) in bound)
+                report.DataSources.Add(new ReportDataSource(name, table));
 
             BindParameters(report, parameters);
 
@@ -129,6 +145,17 @@ public static class BcXmlReportRenderer
         {
             return FormatProcessingError(ex);
         }
+    }
+
+    /// <summary>The table under the dataset name it is bound to, copied when its own name differs.</summary>
+    private static DataTable Named(DataTable table, string dataSetName)
+    {
+        if (string.Equals(table.TableName, dataSetName, StringComparison.Ordinal))
+            return table;
+
+        DataTable copy = table.Copy();
+        copy.TableName = dataSetName;
+        return copy;
     }
 
     private static string FormatProcessingError(Exception ex)

@@ -1,6 +1,7 @@
 using System.Data;
 using System.IO;
 using Microsoft.Reporting.WinForms;
+using ReportExpert.Reporting.Design.Barcodes;
 using ReportParameter = Microsoft.Reporting.WinForms.ReportParameter;
 
 namespace ReportExpert.Modules.Preview.Services;
@@ -15,6 +16,7 @@ public sealed class ReportPreviewService : IDisposable
     private string? _currentRdlcPath;
     private IReadOnlyList<DataTable> _tables = [];
     private Dictionary<string, object?> _parameters = new(StringComparer.OrdinalIgnoreCase);
+    private bool _hasBarcodes;
 
     public ReportViewer Viewer
     {
@@ -63,8 +65,10 @@ public sealed class ReportPreviewService : IDisposable
         localReport.DataSources.Clear();
         localReport.ReportPath = string.Empty;
 
-        byte[] definition = File.ReadAllBytes(rdlcPath);
-        using var stream = new MemoryStream(definition);
+        // Barcodes are drawn for this data and these parameter values before ReportViewer sees the layout.
+        var prepared = BarcodeRendering.Prepare(File.ReadAllText(rdlcPath), tables, _parameters);
+        _hasBarcodes = !ReferenceEquals(prepared.Tables, tables);
+        using var stream = new StringReader(prepared.Definition);
         localReport.EnableHyperlinks = true;
         localReport.EnableExternalImages = true;
         localReport.LoadReportDefinition(stream);
@@ -72,7 +76,7 @@ public sealed class ReportPreviewService : IDisposable
         localReport.EnableHyperlinks = true;
         localReport.EnableExternalImages = true;
 
-        foreach (var table in tables)
+        foreach (var table in prepared.Tables)
             localReport.DataSources.Add(new ReportDataSource(table.TableName, table));
 
         ApplyParameters(localReport);
@@ -85,6 +89,13 @@ public sealed class ReportPreviewService : IDisposable
             k => k.Key,
             v => v.Value,
             StringComparer.OrdinalIgnoreCase);
+
+        if (_hasBarcodes && _viewer is not null && !string.IsNullOrEmpty(_currentRdlcPath))
+        {
+            // A barcode may read a parameter: draw it again for the new values.
+            LoadReport(_currentRdlcPath, _tables, _parameters);
+            return;
+        }
 
         if (_viewer is not null)
         {

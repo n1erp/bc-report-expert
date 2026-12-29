@@ -2,8 +2,6 @@
 
 **Rex – Version 3: Colobus** — Windows desktop designer for RDLC layouts.
 
-<img src="Assets/v2.0%20Baboon/logo.png" alt="Report Expert logo" width="240">
-
 Open an RDLC layout, change its tables and groups, add barcodes and QR codes, preview it, and save it.
 
 ## Download
@@ -21,10 +19,7 @@ cd bc-report-expert
 dotnet build ReportExpert.slnx
 dotnet run --project src/ReportExpert.App
 ```
-
-Tests: `dotnet test`. The WPF test projects need Windows.
-
-[Release notes](docs/v3.0-Colobus.md) · [Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
+[Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## License
 

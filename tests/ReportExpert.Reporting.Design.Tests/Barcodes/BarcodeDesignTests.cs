@@ -276,6 +276,58 @@ public sealed class BarcodeDesignTests
         Assert.Contains(document.Root.Descendants(), element => element.Name.LocalName == "Field" && element.Attribute("Name")?.Value == "RexBarcode_CustomerBarcode");
     }
 
+    /// <summary>Hosts that load the layout file into ReportViewer themselves (workspace preview, export).</summary>
+    [Fact]
+    public void PreparingALayoutFileForAViewerLeavesTheCallersTablesAlone()
+    {
+        var definition = LayoutWithRowBarcode(BarcodeSymbology.Code128, "=\"C-\" & Fields!No_Customer.Value");
+        using var table = new DataTable("DataSet_Result");
+        table.Columns.Add("No_Customer", typeof(string));
+        table.Rows.Add("C0001");
+        table.Rows.Add("C0002");
+
+        var prepared = BarcodeRendering.Prepare(definition, [table]);
+
+        Assert.False(table.Columns.Contains("RexBarcode_CustomerBarcode"));
+        var bound = Assert.Single(prepared.Tables);
+        Assert.Equal("DataSet_Result", bound.TableName);
+        Assert.IsType<byte[]>(bound.Rows[1]["RexBarcode_CustomerBarcode"]);
+        Assert.DoesNotContain(ReportBarcodes.Ns.NamespaceName, prepared.Definition, StringComparison.Ordinal);
+        Assert.Contains("=Fields!RexBarcode_CustomerBarcode.Value", prepared.Definition, StringComparison.Ordinal);
+
+        // Prepared twice from the same tables (a preview refresh): still one image column.
+        var again = BarcodeRendering.Prepare(definition, [table]);
+        Assert.False(again.Tables[0].Columns.Contains("RexBarcode_CustomerBarcode2"));
+    }
+
+    [Fact]
+    public void PreparingALayoutWithoutBarcodesChangesNothing()
+    {
+        var definition = ReportTemplates.Read(ReportTemplates.All.Single(template => template.FileName == "bc-customer-list.rdlc"));
+        using var table = new DataTable("DataSet_Result");
+        IReadOnlyList<DataTable> tables = [table];
+
+        var prepared = BarcodeRendering.Prepare(definition, tables);
+
+        Assert.Same(definition, prepared.Definition);
+        Assert.Same(tables, prepared.Tables);
+    }
+
+    [Fact]
+    public void AViewerHostGetsAReadableMessageForRowsThatCannotBeDrawn()
+    {
+        var definition = LayoutWithRowBarcode(BarcodeSymbology.Ean13, "=Fields!No_Customer.Value");
+        using var table = new DataTable("DataSet_Result");
+        table.Columns.Add("No_Customer", typeof(string));
+        table.Rows.Add("590123412345");
+        table.Rows.Add("not a number");
+
+        var failure = Assert.Throws<InvalidOperationException>(() => BarcodeRendering.Prepare(definition, [table]));
+
+        Assert.StartsWith(ReportMessages.For(ReportCodes.InvalidBarcode), failure.Message, StringComparison.Ordinal);
+        Assert.Contains("CustomerBarcode, row 2", failure.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ABarcodeInATableCellIsDrawnForTheCellSize()
     {

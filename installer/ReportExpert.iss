@@ -20,7 +20,7 @@
 #define MyAppSupportURL "https://github.com/n1erp/bc-report-expert/issues"
 #define MyAppUpdatesURL "https://apps.microsoft.com/detail/9nwqjz08pqzd"
 #define PublishDir "..\artifacts\publish\win-x64"
-#define MyAppIcon "..\Assets\app-icon.ico"
+#define MyAppIcon "..\src\ReportExpert.App\Assets\app-icon.ico"
 
 [Setup]
 AppId={{8843113A-B79F-43BA-8E36-8D585EAE3B7B}

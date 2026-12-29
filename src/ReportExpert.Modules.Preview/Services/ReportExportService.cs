@@ -1,6 +1,7 @@
 using System.Data;
 using System.IO;
 using Microsoft.Reporting.NETCore;
+using ReportExpert.Reporting.Design.Barcodes;
 using ReportExpert.Modules.Preview.Export;
 
 namespace ReportExpert.Modules.Preview.Services;
@@ -18,14 +19,15 @@ public sealed class ReportExportService
         return Task.Run(() =>
         {
             using var report = new LocalReport();
-            using FileStream rdlcStream = File.OpenRead(rdlcPath);
+            var prepared = BarcodeRendering.Prepare(File.ReadAllText(rdlcPath), tables, new Dictionary<string, object?>(parameters));
+            using var rdlcStream = new StringReader(prepared.Definition);
             report.EnableHyperlinks = true;
             report.EnableExternalImages = true;
             report.LoadReportDefinition(rdlcStream);
             report.EnableHyperlinks = true;
             report.EnableExternalImages = true;
 
-            BindDataSources(report, tables);
+            BindDataSources(report, prepared.Tables);
             BindParameters(report, parameters);
 
             byte[] bytes = report.Render(format.RenderFormat());
